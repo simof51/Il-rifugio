@@ -255,3 +255,14 @@ body:has(.modal:not(.hidden)) #minimap,body:has(.modal:not(.hidden)) #evtChip{di
 .mbar{height:6px;border-radius:9px;background:#eef2f6;overflow:hidden;margin-top:4px}.mbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#4cd964)}
 .mrow.col{display:block}.mrow.col>div:first-child{display:flex;justify-content:space-between;gap:10px}
 .flycoin{position:fixed;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2a8,#f2b632 60%,#c98a00);box-shadow:0 2px 4px rgba(0,0,0,.25);pointer-events:none;z-index:6;transition:left .7s cubic-bezier(.5,-0.2,.7,1),top .7s cubic-bezier(.3,0,.8,.7),opacity .7s}
+
+/* Barra della caldaia / dispensa: più grande; con un filo di scorta si vede sempre, vuota diventa rossa */
+#labels>.fuel{width:84px;height:14px;border:2px solid #fff}
+.fuel:not(.empty) i{min-width:6px}
+#labels>.fuel.empty{background:#e5342a}
+/* Tutorial: scheda grande da un lato all'altro dello schermo */
+#task.tut{left:var(--safe-l);right:var(--safe-r);width:auto;border-radius:0;border-left-width:0;border-right-width:0;padding:16px 18px 18px}
+#task.tut small{font-size:15px}
+#task.tut #taskTxt{font-size:24px;line-height:1.25;margin:8px 0 14px}
+#task.tut .bar{height:12px}
+body.tutorial #minimap{display:none}

@@ -9,6 +9,13 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.36.0 · 2026-11-29 · Barra della caldaia più chiara, tutorial più grande
+
+- **Barra della caldaia / dispensa** più grande: con poca scorta resta visibile un filo arancione, diventa **rossa** solo quando è vuota (quando gli ospiti hanno freddo o fame).
+- **Tutorial**: scheda larga quanto lo schermo, testo più grande; mini mappa nascosta finché dura.
+
+**Per tornare indietro:** `git checkout d9534e6 -- web Changelog`
+
 ## v0.35.0 · 2026-11-27 · Muri alti, finestre, attrezzi su un riquadro, dispensa in mensa
 
 - **Pareti** alte il doppio; **finestre con tende semiaperte** nelle stanze.

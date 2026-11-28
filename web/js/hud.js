@@ -87,8 +87,8 @@
     const goNext = $('goNext');
     function setNext(txt) { if (goNext._t === txt) return; goNext._t = txt; goNext.hidden = !txt; if (txt) goNext.textContent = txt; }
     function hint(txt, i, n) {
-      if (!txt) { tutOn = false; return; }
-      tutOn = true;
+      if (!txt) { tutOn = false; $('task').classList.remove('tut'); document.body.classList.remove('tutorial'); return; }
+      tutOn = true; $('task').classList.add('tut'); document.body.classList.add('tutorial');
       setText(E.taskN, 'Come si gioca'); setText(E.taskTxt, txt); setText(E.taskV, i + '/' + n);
       const w = (100 * (i - 1) / n).toFixed(1) + '%';
       if (E.taskBar._w !== w) { E.taskBar._w = w; E.taskBar.style.width = w; }

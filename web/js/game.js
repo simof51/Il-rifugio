@@ -663,6 +663,7 @@
       hud.put(recep.el, RECEP.x + 0.95, 2.1, RECEP.z + 0.1, recep.n > 0);
       hud.put(boiler.el, boiler.fire.x, WINTER ? 3.0 : 2.3, boiler.fire.z - 0.8, true);
       const w = (boiler.fuel / P.fuel_max * 100).toFixed(1) + '%'; if (boiler.bar._w !== w) { boiler.bar._w = w; boiler.bar.style.width = w; }
+      const dry = boiler.fuel <= 0; if (boiler.el._dry !== dry) { boiler.el._dry = dry; boiler.el.classList.toggle('empty', dry); } // rossa solo quando gli ospiti hanno davvero freddo (o fame)
       pads.forEach(pd => {
         const v = pd.m.visible;
         if (v) { const t = (pd.cost - state.paid(pd.id)) + ' monete'; if (pd.sp._t !== t) { pd.sp._t = t; pd.sp.textContent = t; } }
