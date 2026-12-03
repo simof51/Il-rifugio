@@ -581,7 +581,7 @@
         burst(p.x, 1.6, p.z, 34, CONFETTI, 4.5, 8, 1.2, 0.17); hopT = 0.5; A.sfx('goal');
       }
       if (S.done >= objectives.length && !S.won) {
-        S.won = true; R.settings.addGems(4); hud.toast('Stagione completata! +4 gemme 💎'); MT.stamp(level.id); save(); EX.ev('win');
+        S.won = true; R.settings.addGems(2); hud.toast('Stagione completata! +2 gemme 💎'); MT.stamp(level.id); save(); EX.ev('win');
         fireworks(p.x, p.z, CONFETTI); A.sfx('goal'); B.wave(player, 2.4);
         after(2.8, () => { running = false; endJoy(); hud.showWin(TX.winTitle, TX.winText(S), TX.winNext, level.next); });
       }

@@ -251,7 +251,7 @@
   function startMinigame() {
     showPop('🎯 Pioggia di monete', '<div id="mgBox"></div>', [{ t: 'Esci', ghost: true, fn: () => { closePop(); rerender(); } }]);
     popStop = MT.minigame($('mgBox'), (score, gems) => {
-      $('mgBox').innerHTML = `<div class="reward"><i>🪙</i><b>${score} monete!</b><span>${gems ? `Hai vinto ${gems} 💎` : 'Ci vogliono almeno 4 monete per una gemma.'}</span></div>`;
+      $('mgBox').innerHTML = `<div class="reward"><i>🪙</i><b>${score} monete!</b><span>${gems ? `Hai vinto ${gems} 💎` : 'Ci vogliono almeno 8 monete per una gemma.'}</span></div>`;
       audio.sfx(gems ? 'buy' : 'click');
     });
   }

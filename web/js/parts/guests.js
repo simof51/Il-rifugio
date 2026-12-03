@@ -97,7 +97,7 @@
       gu.path = via(from, null, [[0, from.doorZ], [0, ENTRY], [recep.x + 0.7, recep.z + 1.35]]);
       B.wave(gu.g, 1.6);
       S.happy++; S.guests++; EX.ev('guest'); if (gu.vip) { EX.ev('vip'); MT.vipServed(gu.persona); }
-      if (gu.host) { R.settings.addGems(1); hud.toast(`${gu.host.e} ${gu.host.name}: «${gu.host.line}» +1 💎`); }
+      if (gu.host) hud.toast(`${gu.host.e} ${gu.host.name}: «${gu.host.line}»`);
     }
     function free(gu) {
       gu.b.guest = null; if (gu.seat) { gu.seat.guest = null; gu.seat = null; } if (gu.chair) { gu.chair.guest = null; gu.chair = null; }
@@ -117,7 +117,7 @@
       fly('cup', _v, o => o.set(tx, 0.9, tz), 0.45, 1.0, () => {
         if (gu.want === 'snack') S.snacks = (S.snacks || 0) + 1; else S.cocoa++;
         hud.floatText(TX.thanks, tx, 1.8, tz); A.sfx('cup'); EX.ev('cup');
-        if (rushWin) { EX.ev('rush'); S.coins += 40; R.settings.addGems(2); hud.toast('⚡ Servizio lampo! +40 monete e 2 gemme'); A.sfx('goal'); G.fauna().celebrate(); }
+        if (rushWin) { EX.ev('rush'); S.coins += 40; R.settings.addGems(1); hud.toast('⚡ Servizio lampo! +40 monete e 1 gemma'); A.sfx('goal'); G.fauna().celebrate(); }
         burst(tx, 1.2, tz, 6, [0xff7ac6, 0xff4d4d], 1.4, 3, 0.9, 0.12, 1.5);
         gu.eat = 3.5;
       });

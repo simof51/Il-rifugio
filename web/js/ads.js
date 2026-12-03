@@ -12,8 +12,8 @@
     TESTING: true,
     REWARDED_ID: 'ca-app-pub-3940256099942544/5224354917', // unità di prova Google "video con premio" (Android)
     CHILD_DIRECTED: true,
-    GEMS: 5,        // gemme per ogni video guardato fino in fondo
-    PER_DAY: 6,     // video al giorno
+    GEMS: 2,        // gemme per ogni video guardato fino in fondo
+    PER_DAY: 4,     // video al giorno
     COOLDOWN: 120   // secondi fra un video e il successivo
   };
   const plug = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null;

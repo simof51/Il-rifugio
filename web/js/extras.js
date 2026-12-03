@@ -26,7 +26,7 @@
     { id: 'w_goal', ev: 'goal', n: 15, text: n => `Completa ${n} obiettivi in settimana` },
     { id: 'w_city', ev: 'city', n: 20, text: n => `Usa ${n} volte l'attività della città` }
   ];
-  const WEEK_GEMS = 6, MEDAL_GEMS = 2;
+  const WEEK_GEMS = 3, MEDAL_GEMS = 1;
   const weekKey = () => 'w' + Math.floor((Date.now() / 864e5 + 3) / 7); // settimane che iniziano di lunedì
   function weeklies() {
     const week = weekKey();
@@ -83,16 +83,16 @@
       const def = MISSIONS.find(x => x.id === m.id);
       if (m.done || !def || def.ev !== name) return;
       m.p = Math.min(m.n, m.p + n); changed = true;
-      if (m.p >= m.n) { m.done = true; st.addGems(3); toast('Missione completata! +3 gemme 💎'); }
+      if (m.p >= m.n) { m.done = true; st.addGems(1); toast('Missione completata! +1 gemme 💎'); }
     });
-    if (!d.bonus && d.list.every(m => m.done)) { d.bonus = true; st.addGems(5); toast('Tutte le missioni di oggi! +5 gemme 💎'); changed = true; }
+    if (!d.bonus && d.list.every(m => m.done)) { d.bonus = true; st.addGems(2); toast('Tutte le missioni di oggi! +2 gemme 💎'); changed = true; }
     if (changed) st.set('daily', d);
     const w = weeklies(); let wc = false;
     w.list.forEach(m => {
       const def = WEEKLY.find(x => x.id === m.id);
       if (m.done || !def || def.ev !== name) return;
       m.p = Math.min(m.n, m.p + n); wc = true;
-      if (m.p >= m.n) { m.done = true; st.addGems(WEEK_GEMS); toast('Missione della settimana! +6 gemme 💎'); }
+      if (m.p >= m.n) { m.done = true; st.addGems(WEEK_GEMS); toast('Missione della settimana! +3 gemme 💎'); }
     });
     if (wc) st.set('weekly', w);
     const got = st.get('medals') || {}; let newM = null;
@@ -115,7 +115,7 @@
     const rows = d.list.map(m => mrow(m, MISSIONS.find(x => x.id === m.id))).join('');
     const wrows = weeklies().list.map(m => mrow(m, WEEKLY.find(x => x.id === m.id))).join('');
     const meds = MEDALS.map(m => `<div class="medal${got[m.id] ? ' ok' : ''}" title="${m.desc(m.n)}"><i>${got[m.id] ? m.e : '🔒'}</i><b>${m.name}</b><span>${m.desc(m.n)}${got[m.id] ? '' : ` (${Math.min(statVal(s, m.stat), m.n)}/${m.n})`}</span>${got[m.id] === 1 ? `<button class="mini" data-meta="medal:${m.id}">💎 ${MEDAL_GEMS}</button>` : ''}</div>`).join('');
-    return `<b class="small">Missioni di oggi (${nd}/3)</b><div class="small">💎3 l'una · +💎5 se le fai tutte</div>${rows}` +
+    return `<b class="small">Missioni di oggi (${nd}/3)</b><div class="small">💎1 l'una · +💎2 se le fai tutte</div>${rows}` +
       `<b class="small">Missioni della settimana · 💎${WEEK_GEMS} l'una</b>${wrows}` +
       `<b class="small">Medaglie (${ng}/${MEDALS.length})</b><div class="medals">${meds}</div>`;
   }

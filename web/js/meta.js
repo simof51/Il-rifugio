@@ -22,7 +22,7 @@
   const daysBetween = (a, b) => { if (!a) return 99; const pa = a.split('-'), pb = b.split('-'); return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 864e5); };
 
   // --- premio giornaliero: 7 giorni di serie (chi salta un giorno non perde la serie; dopo due giorni ricomincia) ---
-  const DAILY = [2, 3, 4, 5, 6, 8, 15];
+  const DAILY = [1, 1, 2, 2, 3, 3, 5];
   function dailyInfo() {
     const m = M(), gap = daysBetween(m.lastClaim, today());
     const can = gap >= 1;
@@ -105,14 +105,14 @@
   function see(id) {
     const m = M(); if (m.album[id]) return false;
     const a = ALBUM.find(x => x.id === id); if (!a) return false;
-    m.album[id] = Date.now(); save(); st.addGems(1);
-    toast(`📖 Nuova figurina: ${a.e} ${a.name} (+1 💎)`);
-    if (!m.albumDone && ALBUM.every(x => M().album[x.id])) { m.albumDone = true; save(); st.addGems(10); toast('📖 Album completo! +10 gemme 💎'); }
+    m.album[id] = Date.now(); save();
+    toast(`📖 Nuova figurina: ${a.e} ${a.name}`);
+    if (!m.albumDone && ALBUM.every(x => M().album[x.id])) { m.albumDone = true; save(); st.addGems(5); toast('📖 Album completo! +5 gemme 💎'); }
     return true;
   }
   const albumCount = () => ALBUM.filter(a => M().album[a.id]).length;
   // Premi a tappe: ogni 5 figurine trovate si possono ritirare delle gemme.
-  const ALBUM_STEP = 5, ALBUM_GEMS = 3;
+  const ALBUM_STEP = 5, ALBUM_GEMS = 2;
   const albumReady = () => Math.max(0, Math.floor(albumCount() / ALBUM_STEP) - (M().albumPaid || 0));
   function claimAlbum() { const n = albumReady(); if (!n) return 0; const m = M(); m.albumPaid = (m.albumPaid || 0) + n; save(); st.addGems(n * ALBUM_GEMS); return n * ALBUM_GEMS; }
 
@@ -131,7 +131,7 @@
     if (!p) return;
     const m = M(), first = !m.vip[p.id]; m.vip[p.id] = (m.vip[p.id] || 0) + 1; save();
     toast(`${p.e} ${p.name}: «${p.line}»`);
-    if (first) st.addGems(2);
+    if (first) st.addGems(1);
   }
 
   // --- decorazioni del rifugio ---
@@ -163,7 +163,7 @@
 
   // --- mini-gioco "Pioggia di monete": 20 secondi, tocca le monete che cadono ---
   // Regole: una partita gratis al giorno; poi fino a 3 partite al giorno guardando un video, con almeno 5 minuti fra una partita e la successiva.
-  const GAME_AD_PER_DAY = 3, GAME_AD_GAP = 300, GAME_PER_GEM = 4, GAME_MAX_GEMS = 5;
+  const GAME_AD_PER_DAY = 3, GAME_AD_GAP = 300, GAME_PER_GEM = 8, GAME_MAX_GEMS = 2;
   function gameState() { const m = M(), g = m.game, d = today(); if (g.day !== d) { g.day = d; g.freeUsed = false; g.adN = 0; save(); } return g; }
   function gameInfo() {
     const g = gameState();
@@ -207,13 +207,13 @@
   // Una giratina gratis al giorno, una guardando un video, poi con le gemme.
   const WHEEL = [
     { l: '🪙 60', kind: 'coins', n: 60, w: 24, col: '#ffd23a' },
-    { l: '💎 2', kind: 'gems', n: 2, w: 22, col: '#6aa9ff' },
+    { l: '💎 1', kind: 'gems', n: 1, w: 22, col: '#6aa9ff' },
     { l: '🪙 120', kind: 'coins', n: 120, w: 16, col: '#ffb02e' },
-    { l: '💎 4', kind: 'gems', n: 4, w: 12, col: '#34d399' },
+    { l: '💎 2', kind: 'gems', n: 2, w: 12, col: '#34d399' },
     { l: '🪙 180', kind: 'coins', n: 180, w: 10, col: '#c084fc' },
     { l: '🪙 300', kind: 'coins', n: 300, w: 8, col: '#ff7a3d' },
-    { l: '💎 8', kind: 'gems', n: 8, w: 6, col: '#3d8bff' },
-    { l: '👑 💎 40', kind: 'gems', n: 40, w: 1, col: '#ff4d8a', sup: true }
+    { l: '💎 3', kind: 'gems', n: 3, w: 6, col: '#3d8bff' },
+    { l: '👑 💎 15', kind: 'gems', n: 15, w: 1, col: '#ff4d8a', sup: true }
   ];
   const WHEEL_COST = 25;
   function wheelState() { const m = M(); if (!m.wheel || m.wheel.day !== today()) { m.wheel = { day: today(), free: false, ad: false }; save(); } return m.wheel; }
@@ -265,7 +265,7 @@
   }
 
   // --- passaporto: un timbro per ogni stagione completata; chiudere una città (4 timbri) dà un premio grande, e tutte e tre uno enorme ---
-  const CITY_BONUS = 20, WORLD_BONUS = 50;
+  const CITY_BONUS = 10, WORLD_BONUS = 25;
   function stamp(levelId) {
     const m = M(); if (!m.passport) m.passport = {}; if (!m.cityDone) m.cityDone = {};
     if (m.passport[levelId]) return false;

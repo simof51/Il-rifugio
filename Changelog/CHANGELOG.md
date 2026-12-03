@@ -9,6 +9,16 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.37.0 · 2026-12-03 · Gemme gratis meno generose
+
+Premi in gemme più che dimezzati (gli acquisti a pagamento non cambiano):
+- **Premio giornaliero** 1-1-2-2-3-3-5 (prima 2-3-4-5-6-8-15). **Video**: 2 💎, 4 al giorno (prima 5 💎, 6).
+- **Missioni** del giorno 1 💎 (+2 se tutte), della settimana 3 💎. **Medaglie** 1 💎. **Stagione** 2 💎.
+- **Album**: niente gemma per figurina, 2 💎 ogni 5, 5 💎 se completo. **VIP** nuovo 1 💎. **Servizio lampo** 1 💎. Ospite speciale: niente gemma.
+- **Città** 10 💎, **mondo** 25 💎. **Ruota**: gemme 1/2/3, super premio 15. **Pioggia di monete**: 8 monete = 1 💎, max 2.
+
+**Per tornare indietro:** `git checkout 9464388 -- web Changelog`
+
 ## v0.36.0 · 2026-11-29 · Barra della caldaia più chiara, tutorial più grande
 
 - **Barra della caldaia / dispensa** più grande: con poca scorta resta visibile un filo arancione, diventa **rossa** solo quando è vuota (quando gli ospiti hanno freddo o fame).
