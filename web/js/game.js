@@ -640,7 +640,7 @@
       for (const rp of ripples) { const k = (tt * 0.3 + rp.ph) % 1; rp.m.scale.setScalar(0.6 + k * 2.2); rp.m.material.opacity = 0.5 * (1 - k) * Math.min(1, k * 6); }
       for (const b of bobbers) { const base = b.base == null ? 0.05 : b.base, amp = b.amp == null ? 0.05 : b.amp; b.g.position.y = base + Math.sin(tt * 1.6 + b.ph) * amp; }
       updateLamps();
-      const asp = innerWidth / innerHeight, k = asp < 0.8 ? 1.85 : asp < 1.2 ? 1.3 : 1.05;
+      const asp = innerWidth / innerHeight, k = asp < 0.8 ? 1.4 : asp < 1.2 ? 1.0 : 0.8; // visuale più vicina all'omino (stesso angolo)
       camGoal.set(p.x, 15 * k, p.z + 12 * k); // l'omino resta sempre al centro, anche ai bordi della mappa
       cam.position.lerp(camGoal, Math.min(1, dt * 5));
       cam.lookAt(cam.position.x, 0, cam.position.z - 12 * k - 1);

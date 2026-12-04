@@ -9,6 +9,13 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.40.0 · 2026-12-04 · Visuale più vicina all'omino
+
+**Cosa cambia**
+- La telecamera è circa il 25% più vicina all'omino (stesso angolo): si vede meno mappa e l'omino è più grande.
+
+**Per tornare indietro**: `git checkout 0a2f2a3 -- web Changelog`
+
 ## v0.39.0 · 2026-12-04 · Muri tutti alti uguali, trasparenti vicino all'omino
 
 **Cosa cambia**
