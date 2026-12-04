@@ -9,6 +9,15 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.38.0 · 2026-12-04 · Gioco più fluido (stessa risoluzione)
+
+**Cosa cambia**
+- Antialiasing hardware spento sugli schermi nitidi (densità 2 o più): non si vede e pesa molto sulla GPU. La risoluzione resta uguale.
+- Niente più luci vere sui lampioni (restano alone e macchia di luce a terra): le luci puntiformi passano da 4 a 2, ogni luce rallenta ogni pixel.
+- Limite di circa 60 disegni al secondo sugli schermi a 90/120 Hz: meno lavoro per telefono e batteria, il tempo di gioco non cambia.
+
+**Per tornare indietro**: `git checkout 54c998d -- web Changelog`
+
 ## v0.37.0 · 2026-12-03 · Gemme gratis meno generose
 
 Premi in gemme più che dimezzati (gli acquisti a pagamento non cambiano):

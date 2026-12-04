@@ -6,7 +6,7 @@
     // Decorazioni acquistabili: lanterne colorate lungo i sentieri e la mascotte del livello.
     // Lanterne: palo di ferro, lanterna con telaio, vetro colorato che brilla, tettuccio; di notte un alone, una macchia di luce a terra
     // e (per le 4 più vicine all'omino) una vera luce che illumina i dintorni.
-    const lamps = [], lampMats = {}, lampLights = [], lampOrder = [];
+    const lamps = [], lampMats = {};
     const glowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
@@ -44,15 +44,13 @@
         const pool = new T.Mesh(poolGeo, m.pool); pool.position.y = 0.07; pool.renderOrder = 3; g.add(pool);     // macchia di luce a terra
         lamps.push({ x, z, c, glass, halo, ph: i });
       });
-      for (let k = 0; k < 2; k++) { const l = new T.PointLight(0xffd9a0, 0, 9, 2); scene.add(l); lampLights.push(l); } // luci vere (le 2 vicine all'omino): ogni luce in più rallenta ogni pixel
+      // niente luci vere sui lampioni (ogni luce in più rallenta ogni pixel): bastano alone e macchia di luce a terra, più la luce dell'omino
     }
     function updateLamps() {
       if (!lamps.length) return;
-      const e = G.env(), n = e ? e.night : 0, p = G.player().position;
+      const e = G.env(), n = e ? e.night : 0;
       for (const c in lampMats) { lampMats[c].halo.opacity = 0.22 + n * 0.6; lampMats[c].pool.opacity = n * 0.4; }
-      for (const l of lamps) { l.halo.scale.setScalar(1.2 + n * 0.9); l._d = Math.hypot(l.x - p.x, l.z - p.z); }
-      const near = lampOrder; lampOrder.length = 0; for (const l of lamps) near.push(l); near.sort((a, b) => a._d - b._d); // riusa lo stesso elenco
-      lampLights.forEach((li, k) => { const l = near[k]; li.position.set(l.x, 2.3, l.z); li.color.setHex(l.c); li.intensity = n * 2.2; }); // stessa intensità, senza tremolio
+      for (const l of lamps) l.halo.scale.setScalar(1.2 + n * 0.9);
     }
     function buildMascot(pd) {
       const hold = (g, amp) => { scene.add(g); bobbers.push({ g, ph: 1, base: 0, amp: amp || 0.04 }); cols.push([pd.x - 0.6, pd.x + 0.6, pd.z - 0.6, pd.z + 0.6]); };

@@ -23,7 +23,8 @@
 
     // --- motore -------------------------------------------------------------
     const Q = R.settings ? R.settings.quality() : { ratio: 2, aa: true, shadows: 'pcf', map: 1024, density: 1 };
-    const renderer = new T.WebGLRenderer({ antialias: !!Q.aa, powerPreference: 'high-performance' });
+    // Su schermi nitidi (densità 2 o più) l'antialiasing hardware non si vede ma costa molto: lo si salta, la risoluzione resta uguale.
+    const renderer = new T.WebGLRenderer({ antialias: !!Q.aa && (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' });
     let pixelRatio = Math.min(window.devicePixelRatio || 1, Q.ratio);
     renderer.setPixelRatio(pixelRatio);
     let shadowN = 0; renderer.shadowMap.autoUpdate = false;
@@ -687,7 +688,10 @@
     addEventListener('resize', resize); resize();
     cam.position.set(0, 18, player.position.z + 14);
     let last = performance.now();
+    let lastDraw = 0;
     function frame(now) {
+      if (now - lastDraw < 14) { requestAnimationFrame(frame); return; } // schermi a 90/120 Hz: un disegno ogni ~16 ms, mezza fatica per la GPU, il tempo di gioco non cambia
+      lastDraw = now;
       const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
       if (running && !paused && raw < 0.5) {
         perfT += raw; if (raw > 0.04) perfSlow += raw;
