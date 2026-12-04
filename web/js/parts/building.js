@@ -1,4 +1,4 @@
-// Costruzione del rifugio (parte di game.js): pavimenti, muri bassi (si vede dentro), stanze con due letti e bagno,
+// Costruzione del rifugio (parte di game.js): pavimenti, muri alti (si fanno trasparenti vicino all'omino), stanze con due letti e bagno,
 // corridoio, mensa con i tavoli, sala cinema, locale caldaia/cucina, sgabuzzino.
 (function (R) {
   'use strict';
@@ -13,7 +13,24 @@
     const wallM = PL.walls != null ? B.tint(PL.walls) : mats.wood, trimM = PL.trim != null ? B.tint(PL.trim) : mats.plank;
     const floorM = PL.floor != null ? B.tint(PL.floor) : mats.plank, rugM = PL.rug != null ? B.tint(PL.rug) : mats.red;
     const corrM = B.tint(0x6b4a33), tileM = B.tint(0xd8eef2), porcM = mats.white, porc = mats.white, rod = B.tint(0xc9962e);
-    const LOW = 1.7, TALL = 3.0, TH = 0.22;
+    const TALL = 3.0, TH = 0.22; // tutti i muri sono alti uguale
+    // Muri: materiali propri che diventano mezzi trasparenti (a puntini) solo vicino all'omino, quando lo coprirebbero.
+    // Niente oggetti in più da disegnare: il buco lo fa il disegno del muro stesso.
+    const wallU = { value: new T.Vector3(0, 0, 1e5) }; // x, forza, z dell'omino
+    const seeThrough = m => {
+      m.onBeforeCompile = sh => {
+        sh.uniforms.uPl = wallU;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uPl;\nvarying vec3 vWp;')
+          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          { float dz = vWp.z - uPl.z;
+            float k = uPl.y * (1.0 - smoothstep(0.9, 1.5, abs(vWp.x - uPl.x))) * smoothstep(-0.7, -0.2, dz) * (1.0 - smoothstep(2.8, 3.6, dz));
+            float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            if (n < k * 0.65) discard; }`);
+      };
+      return m;
+    };
+    const wallW = seeThrough(wallM.clone()), trimW = seeThrough(trimM.clone());
     const glassM = new T.MeshBasicMaterial({ color: 0xbfe6ff });
     // Finestra sul muro in fondo alla stanza (faccia rivolta a chi guarda), con due tende semiaperte e il bastone.
     function window_(x, z, curtain, g) {
@@ -32,8 +49,8 @@
     function wall(x0, z0, x1, z1, h, parent, noCol) {
       parent = parent || fixed;
       const w = Math.max(TH, x1 - x0), d = Math.max(TH, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-      const m = slab(w, h, d, wallM, cx, h / 2 + 0.05, cz, parent);
-      slab(w + 0.05, 0.08, d + 0.05, trimM, cx, h + 0.08, cz, parent);
+      const m = slab(w, h, d, wallW, cx, h / 2 + 0.05, cz, parent);
+      slab(w + 0.05, 0.08, d + 0.05, trimW, cx, h + 0.08, cz, parent);
       const c = [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2];
       if (!noCol) cols.push(c);
       return { m, c };
@@ -45,7 +62,7 @@
       if (doorZ - gap / 2 > z0 + 0.05) out.push(() => wall(x - TH / 2, z0, x + TH / 2, doorZ - gap / 2, h, parent));
       if (z1 > doorZ + gap / 2 + 0.05) out.push(() => wall(x - TH / 2, doorZ + gap / 2, x + TH / 2, z1, h, parent));
       out.forEach(f => f());
-      [-gap / 2, gap / 2].forEach(dz => box(0.28, h + 0.25, 0.14, trimM, x, h / 2 + 0.1, doorZ + dz, parent, 0.02)); // stipiti
+      [-gap / 2, gap / 2].forEach(dz => box(0.28, h + 0.25, 0.14, trimW, x, h / 2 + 0.1, doorZ + dz, parent, 0.02)); // stipiti
     }
     const floor = (x0, x1, z0, z1, m, parent, y) => { const f = slab(x1 - x0, 0.1, z1 - z0, m, (x0 + x1) / 2, y || 0.05, (z0 + z1) / 2, parent || fixed); f.castShadow = false; return f; };
     const group = vis => { const g = new T.Group(); g.visible = vis !== false; scene.add(g); return g; };
@@ -64,7 +81,7 @@
     // --- locale caldaia / cucina ------------------------------------------
     const bz0 = L.boiler.z0, bz1 = L.boiler.z1, closetLeft = L.closet.x1 < 0;
     wall(-4.5, bz0 - TH / 2, -L.HW, bz0 + TH / 2, TALL); wall(L.HW, bz0 - TH / 2, 4.5, bz0 + TH / 2, TALL);
-    wall(-4.5, bz1 - TH / 2, -L.HW, bz1 + TH / 2, LOW); wall(L.HW, bz1 - TH / 2, 4.5, bz1 + TH / 2, LOW);
+    wall(-4.5, bz1 - TH / 2, -L.HW, bz1 + TH / 2, TALL); wall(L.HW, bz1 - TH / 2, 4.5, bz1 + TH / 2, TALL);
     if (closetLeft) { wall(4.5 - TH / 2, bz0, 4.5 + TH / 2, bz1, TALL); doorWallZ(-4.5, bz0, bz1, -25.6, 1.9, TALL); }
     else { wall(-4.5 - TH / 2, bz0, -4.5 + TH / 2, bz1, TALL); doorWallZ(4.5, bz0, bz1, -25.6, 1.9, TALL); }
     const [fx, fz] = L.boiler.fire, winter = RES.kind === 'wood';
@@ -87,7 +104,7 @@
     // --- sgabuzzino --------------------------------------------------------
     const C = L.closet;
     floor(C.x0, C.x1, C.z0, C.z1, B.tint(0xcdb489), null, 0.05);
-    wall(C.x0, C.z0 - TH / 2, C.x1, C.z0 + TH / 2, TALL); wall(C.x0, C.z1 - TH / 2, C.x1, C.z1 + TH / 2, LOW);
+    wall(C.x0, C.z0 - TH / 2, C.x1, C.z0 + TH / 2, TALL); wall(C.x0, C.z1 - TH / 2, C.x1, C.z1 + TH / 2, TALL);
     const outerX = closetLeft ? C.x0 : C.x1; wall(outerX - TH / 2, C.z0, outerX + TH / 2, C.z1, TALL);
     const [sx, sz] = C.shelf;
     [0.35, 0.95, 1.55].forEach(y => box(1.6, 0.08, 0.6, mats.plank, sx, y, sz, null, 0.02));
@@ -107,9 +124,9 @@
       r.open = true; r.g.visible = true; r.ghost.visible = false;
       const d = r.def, g = r.g, s = d.side, ax = x => s * x, outer = ax(L.HW + L.ROOM_W);
       floor(d.x0, d.x1, d.z0, d.z1, floorM, g, 0.06);
-      wall(d.x0, d.z0 - TH / 2, d.x1, d.z0 + TH / 2, LOW, g); wall(d.x0, d.z1 - TH / 2, d.x1, d.z1 + TH / 2, LOW, g);
+      wall(d.x0, d.z0 - TH / 2, d.x1, d.z0 + TH / 2, TALL, g); wall(d.x0, d.z1 - TH / 2, d.x1, d.z1 + TH / 2, TALL, g);
       wall(outer - TH / 2, d.z0, outer + TH / 2, d.z1, TALL, g);
-      doorWallZ(d.doorX, d.z0, d.z1, d.doorZ, 1.9, LOW, g);
+      doorWallZ(d.doorX, d.z0, d.z1, d.doorZ, 1.9, TALL, g);
       // finestra sul muro esterno
       box(0.1, 0.75, 1.3, B.tint(0xbfe6ff), outer - s * 0.12, 1.35, d.z0 + 1.4, g, 0.02);
       r.beds.forEach((b, k) => window_(b.x, d.z0 + TH / 2 + 0.03, B.tint(TOWELS[(d.k + k * 3 + 1) % TOWELS.length]), g));
@@ -141,8 +158,8 @@
       B.bake(g); segments.push(g);
     }
     const endG = group(true), half = L.HW + L.ROOM_W, endCol = [-half, half, 0, 0];
-    slab(half * 2 + 0.3, LOW + 0.03, TH + 0.06, wallM, 0, LOW / 2 + 0.06, 0, endG);
-    slab(half * 2 + 0.36, 0.09, TH + 0.12, trimM, 0, LOW + 0.11, 0, endG);
+    slab(half * 2 + 0.3, TALL + 0.03, TH + 0.06, wallW, 0, TALL / 2 + 0.06, 0, endG);
+    slab(half * 2 + 0.36, 0.09, TH + 0.12, trimW, 0, TALL + 0.11, 0, endG);
     cols.push(endCol);
     const wing = { rows: 1, end: 0 };
     function expand(n) {
@@ -162,8 +179,8 @@
       mensa.open = true; mensa.g.visible = true; mensa.ghost.visible = false;
       const g = mensa.g, outer = L.m > 0 ? M.x0 : M.x1;
       floor(M.x0, M.x1, M.z0, M.z1, B.tint(0xf2dcae), g, 0.06);
-      wall(M.x0, M.z0 - TH / 2, M.x1, M.z0 + TH / 2, TALL, g); wall(M.x0, M.z1 - TH / 2, M.x1, M.z1 + TH / 2, 0.9, g);
-      wall(outer - TH / 2, M.z0, outer + TH / 2, M.z1, TALL, g); doorWallZ(M.doorX, M.z0, M.z1, M.doorZ, 2.2, LOW, g);
+      wall(M.x0, M.z0 - TH / 2, M.x1, M.z0 + TH / 2, TALL, g); wall(M.x0, M.z1 - TH / 2, M.x1, M.z1 + TH / 2, TALL, g);
+      wall(outer - TH / 2, M.z0, outer + TH / 2, M.z1, TALL, g); doorWallZ(M.doorX, M.z0, M.z1, M.doorZ, 2.2, TALL, g);
       const done = {};
       L.seats.forEach(s => {
         const key = s.tx + ':' + s.z;
@@ -185,8 +202,8 @@
       cinema.open = true; cinema.g.visible = true; cinema.ghost.visible = false;
       const g = cinema.g, outer = L.m > 0 ? CI.x1 : CI.x0;
       floor(CI.x0, CI.x1, CI.z0, CI.z1, B.tint(0x4a3a5c), g, 0.06);
-      wall(CI.x0, CI.z0 - TH / 2, CI.x1, CI.z0 + TH / 2, TALL, g); wall(CI.x0, CI.z1 - TH / 2, CI.x1, CI.z1 + TH / 2, 0.9, g);
-      wall(outer - TH / 2, CI.z0, outer + TH / 2, CI.z1, TALL, g); doorWallZ(CI.doorX, CI.z0, CI.z1, CI.doorZ, 2.2, LOW, g);
+      wall(CI.x0, CI.z0 - TH / 2, CI.x1, CI.z0 + TH / 2, TALL, g); wall(CI.x0, CI.z1 - TH / 2, CI.x1, CI.z1 + TH / 2, TALL, g);
+      wall(outer - TH / 2, CI.z0, outer + TH / 2, CI.z1, TALL, g); doorWallZ(CI.doorX, CI.z0, CI.z1, CI.doorZ, 2.2, TALL, g);
       box(6.4, 2.2, 0.18, mats.dark, CI.cx, 1.8, CI.z0 + 0.25, g, 0.04);
       cinema.screen = new T.Mesh(new T.PlaneGeometry(6.0, 1.85), new T.MeshBasicMaterial({ color: 0x9fd3ff })); cinema.screen.position.set(CI.cx, 1.8, CI.z0 + 0.36); g.add(cinema.screen);
       L.chairs.forEach(c => { box(0.8, 0.25, 0.65, B.tint(0xc23b5a), c.x, 0.3, c.z, g, 0.08); box(0.8, 0.55, 0.16, B.tint(0xc23b5a), c.x, 0.65, c.z + 0.34, g, 0.07); });
@@ -197,6 +214,6 @@
     scene.children.slice().forEach(o => { if (o.isMesh && o.userData.build) fixed.add(o); });
     B.bake(fixed);
 
-    return { glass: glassM, rooms, openRoom, expand, wing, mensa, openMensa, cinema, openCinema, flame, fireY };
+    return { glass: glassM, seeThrough(p) { wallU.value.set(p.x, 1, p.z); }, rooms, openRoom, expand, wing, mensa, openMensa, cinema, openCinema, flame, fireY };
   };
 })(window.Rifugio);

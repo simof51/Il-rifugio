@@ -607,6 +607,7 @@
         recep.hop = Math.max(0, recep.hop - dt); recep.who.position.y = recep.hop > 0 ? Math.sin(Math.PI * (1 - recep.hop / 0.5)) * 0.22 : 0;
       }
       for (const t of nodes) RES_M.fade(t, p, dt);
+      BLD.seeThrough(p);
       pads.forEach(pd => {
         pd.m.visible = !state.isBought(pd.id) && padShown(pd);
         if (!pd.m.visible) return;

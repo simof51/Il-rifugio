@@ -9,6 +9,15 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.39.0 · 2026-12-04 · Muri tutti alti uguali, trasparenti vicino all'omino
+
+**Cosa cambia**
+- Tutti i muri (camere, mensa, cinema, caldaia, sgabuzzino, fondo del rifugio) sono alti 3,0. Prima c'erano 3 altezze (3,0 / 1,7 / 0,9).
+- Quando un muro copre l'omino e gli è vicino, diventa semi trasparente (a puntini) solo in quel punto. Lo fa il disegno del muro stesso: nessun oggetto in più, il gioco non rallenta.
+- Il muretto del bagno (0,6) resta basso.
+
+**Per tornare indietro**: `git checkout 92acc42 -- web Changelog`
+
 ## v0.38.0 · 2026-12-04 · Gioco più fluido (stessa risoluzione)
 
 **Cosa cambia**
