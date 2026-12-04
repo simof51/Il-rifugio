@@ -71,7 +71,7 @@ ok(d.list.length === 3 && new Set(d.list.map(m => m.id)).size === 3, 'tre missio
 ok(R.extras.hash('2026-1-1') === R.extras.hash('2026-1-1'), 'la scelta del giorno è stabile');
 const g0 = R.settings.get('gems');
 d.list.forEach(m => { const def = R.extras.MISSIONS.find(x => x.id === m.id); R.extras.ev(def.ev, m.n); });
-ok(R.settings.get('gems') === g0 + 3 * 3 + 5, 'tre missioni + bonus = 14 gemme (' + (R.settings.get('gems') - g0) + ')');
+ok(R.settings.get('gems') === g0 + 3 * 1 + 2, 'tre missioni + bonus = 5 gemme (' + (R.settings.get('gems') - g0) + ')');
 ok(R.extras.dailies().list.every(m => m.done), 'missioni segnate come fatte');
 R.extras.ev('guest', 50);
 ok(!!(R.settings.get('medals') || {}).m2, 'medaglia Albergatore a 50 ospiti');
@@ -113,13 +113,13 @@ ok(new Set(R.order.map(id => R.levels[id].place.host.name)).size === 12, 'ogni p
 // 4b. Premio giornaliero, mystery box, album, guadagno da assenti, prestigio e decorazioni.
 {
   const MT = R.meta, g0b = R.settings.get('gems');
-  const i1 = MT.dailyInfo(); ok(i1.can && i1.idx === 0 && i1.gems === 2, 'primo giorno: premio 2 gemme');
-  const c1 = MT.claimDaily(); ok(c1 && R.settings.get('gems') === g0b + 2, 'si ritira il premio giornaliero');
+  const i1 = MT.dailyInfo(); ok(i1.can && i1.idx === 0 && i1.gems === 1, 'primo giorno: premio 1 gemma');
+  const c1 = MT.claimDaily(); ok(c1 && R.settings.get('gems') === g0b + 1, 'si ritira il premio giornaliero');
   ok(MT.claimDaily() === null && !MT.dailyInfo().can, 'il premio si ritira una volta al giorno');
   const m = MT.data(); m.lastClaim = '2000-01-01'; m.streak = 5; MT.dailyInfo(); // molti giorni dopo: la serie riparte
   ok(MT.dailyInfo().streak === 1, 'dopo molti giorni la serie riparte da 1');
   const yd = new Date(Date.now() - 864e5), ys = yd.getFullYear() + '-' + ('0' + (yd.getMonth() + 1)).slice(-2) + '-' + ('0' + yd.getDate()).slice(-2);
-  m.lastClaim = ys; m.streak = 6; ok(MT.dailyInfo().idx === 6 && MT.dailyInfo().gems === 15, 'giorno dopo giorno: il 7° dà 15 gemme');
+  m.lastClaim = ys; m.streak = 6; ok(MT.dailyInfo().idx === 6 && MT.dailyInfo().gems === 5, 'giorno dopo giorno: il 7° dà 5 gemme');
   ok(MT.see('g_vip') === true && MT.see('g_vip') === false, 'una figurina si trova una sola volta');
   ok(MT.albumCount() >= 1 && MT.albumHtml().indexOf('Figurine') >= 0, 'l\'album si costruisce');
   ok(MT.BOXES.length === 3 && MT.BOXES.map(b => b.cost).join() === '50,100,125', 'tre mystery box da 50, 100 e 125 gemme');
@@ -131,7 +131,7 @@ ok(new Set(R.order.map(id => R.levels[id].place.host.name)).size === 12, 'ogni p
   const mul0 = MT.payMul(); MT.addPrestige(); ok(MT.payMul() > mul0 - 1e-9 && MT.prestige() === 1, 'la nuova gestione aumenta i guadagni');
   MT.decoName('Casa <b>Mia</b> con un nome lunghissimo'); ok(MT.lodgeName().indexOf('<') < 0 && MT.lodgeName().length <= 16, 'il nome del rifugio è pulito e corto');
   { const gB = R.settings.get('gems'), rn = MT.decoName('Secondo nome'); ok((rn === 'gems' && R.settings.get('gems') === gB) || (rn === 'ok' && R.settings.get('gems') === gB - 100), 'dal secondo cambio il nome costa 100 gemme'); }
-  { const g1 = R.settings.get('gems'); R.cities[0].levels.forEach(id => MT.stamp(id)); ok(R.settings.get('gems') === g1 + 20, 'chiudere una città dà 20 gemme'); ok(MT.stamp(R.cities[0].levels[0]) === false, 'un timbro si prende una volta sola'); ok(MT.passportHtml().indexOf('🏆') > 0, 'il passaporto si costruisce'); }
+  { const g1 = R.settings.get('gems'); R.cities[0].levels.forEach(id => MT.stamp(id)); ok(R.settings.get('gems') === g1 + 10, 'chiudere una città dà 10 gemme'); ok(MT.stamp(R.cities[0].levels[0]) === false, 'un timbro si prende una volta sola'); ok(MT.passportHtml().indexOf('🏆') > 0, 'il passaporto si costruisce'); }
   ok(R.cities.every(c => c.perk), 'ogni città ha un\'anteprima');
   { const w0 = R.settings.get('gems'); let n = 0; for (let k = 0; k < 40; k++) { const r = MT.wheelSpin('gems'); if (r) { n++; ok(r.seg && r.i >= 0 && r.i < MT.WHEEL.length, 'la ruota dà uno spicchio valido'); } } ok(n >= 0 && R.settings.get('gems') >= 0 && w0 >= 0, 'la ruota non manda le gemme sotto zero'); }
   { const f1 = MT.wheelSpin('free'), f2 = MT.wheelSpin('free'); ok(f1 && !f2, 'la ruota gratis gira una volta al giorno'); }
@@ -143,10 +143,10 @@ ok(new Set(R.order.map(id => R.levels[id].place.host.name)).size === 12, 'ogni p
   const EX = R.extras, MT = R.meta;
   const w = EX.weeklies(); ok(w.list.length === 3 && new Set(w.list.map(m => m.id)).size === 3, 'tre missioni della settimana diverse');
   R.settings.set('medals', { m1: 1 }); const g0 = R.settings.get('gems');
-  ok(EX.claimMedal('m1') === 2 && EX.claimMedal('m1') === 0 && R.settings.get('gems') === g0 + 2, 'il premio di una medaglia si ritira una volta');
+  ok(EX.claimMedal('m1') === 1 && EX.claimMedal('m1') === 0 && R.settings.get('gems') === g0 + 1, 'il premio di una medaglia si ritira una volta');
   ok(EX.claimMedal('m9') === 0, 'una medaglia non vinta non dà premi');
   MT.ALBUM.slice(0, 10).forEach(a => MT.see(a.id)); const n = MT.albumReady(), g1 = R.settings.get('gems');
-  ok(n >= 2 && MT.claimAlbum() === n * 3 && MT.claimAlbum() === 0 && R.settings.get('gems') === g1 + n * 3, 'i premi dell\'album si ritirano una volta');
+  ok(n >= 2 && MT.claimAlbum() === n * 2 && MT.claimAlbum() === 0 && R.settings.get('gems') === g1 + n * 2, 'i premi dell\'album si ritirano una volta');
   R.order.forEach(id => { const s = R.levels[id].unlocks.find(u => u.id === 'snack'); ok(!!s && s.needMensa && s.title !== 'Banco dolci', id + ': banco dei dolci in mensa'); });
   ok(R.parts.activities.FURN.every(f => f.cost > 0) && new Set(R.parts.activities.FURN.map(f => f.id)).size === R.parts.activities.FURN.length, 'arredo con id unici e prezzi');
   ['valle', 'mulini', 'porto'].forEach(c => ok(Array.isArray(R.parts.city.RESERVE[c]), c + ': zone dell\'attività'));
