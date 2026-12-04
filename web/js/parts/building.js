@@ -32,17 +32,23 @@
     };
     const wallW = seeThrough(wallM.clone()), trimW = seeThrough(trimM.clone());
     const glassM = new T.MeshBasicMaterial({ color: 0xbfe6ff });
-    // Finestra sul muro in fondo alla stanza (faccia rivolta a chi guarda), con due tende semiaperte e il bastone.
-    function window_(x, z, curtain, g) {
-      slab(1.2, 0.82, 0.05, porc, x, 1.18, z, g);
-      const gl = new T.Mesh(B.cached('glassN', () => new T.BoxGeometry(1.04, 0.66, 0.04)), glassM); gl.position.set(x, 1.18, z + 0.025); g.add(gl);
-      slab(1.04, 0.05, 0.05, porc, x, 1.18, z + 0.045, g); slab(0.05, 0.66, 0.05, porc, x, 1.18, z + 0.045, g);
-      slab(1.5, 0.06, 0.08, rod, x, 1.66, z + 0.08, g);
-      [-1, 1].forEach(s => {
-        slab(0.3, 0.86, 0.07, curtain, x + s * 0.55, 1.2, z + 0.09, g);        // telo raccolto di lato
-        slab(0.14, 0.86, 0.1, curtain, x + s * 0.66, 1.2, z + 0.095, g);       // piega
-        slab(0.34, 0.07, 0.11, rod, x + s * 0.56, 1.0, z + 0.1, g);            // fascetta che lo tiene aperto
-      });
+    // Decorazioni sul muro in fondo alla stanza (quel muro dà su un'altra stanza, non sull'esterno: niente finestre): quadri e lampade da muro.
+    const bulbM = new T.MeshBasicMaterial({ color: 0xffe9a8 }), PAINT = [[0x9bd0ff, 0x4f9a5a], [0xffc58a, 0x8a5aa8], [0xa6e3c1, 0x3d7bd0], [0xf5a3b8, 0x6b8f4e]];
+    function decor_(x, z, k, g) {
+      if (k % 2 === 0) { // quadro con cornice: cielo, collina e un picco
+        const pc = PAINT[(k >> 1) % PAINT.length];
+        slab(1.0, 0.72, 0.05, rod, x, 1.45, z, g);
+        slab(0.88, 0.6, 0.05, B.tint(pc[0]), x, 1.45, z + 0.012, g);
+        slab(0.88, 0.22, 0.05, B.tint(pc[1]), x, 1.27, z + 0.025, g);
+        slab(0.24, 0.3, 0.05, porc, x + 0.18, 1.5, z + 0.025, g);
+      } else { // due lampade da muro con paralume
+        [-0.55, 0.55].forEach(dx => {
+          slab(0.16, 0.3, 0.05, trimM, x + dx, 1.55, z, g);
+          slab(0.2, 0.14, 0.14, bulbM, x + dx, 1.62, z + 0.1, g);
+          slab(0.26, 0.05, 0.18, rod, x + dx, 1.73, z + 0.1, g);
+        });
+        slab(0.5, 0.4, 0.05, B.tint(0xe8d8bc), x, 1.5, z, g); // targa in mezzo
+      }
     }
 
     // Muro lungo x o lungo z (con ostacolo). Restituisce la mesh e l'ostacolo.
@@ -129,8 +135,8 @@
       wall(outer - TH / 2, d.z0, outer + TH / 2, d.z1, TALL, g);
       doorWallZ(d.doorX, d.z0, d.z1, d.doorZ, 1.9, TALL, g);
       // finestra sul muro esterno
-      box(0.1, 0.75, 1.3, B.tint(0xbfe6ff), outer - s * 0.12, 1.35, d.z0 + 1.4, g, 0.02);
-      r.beds.forEach((b, k) => window_(b.x, d.z0 + TH / 2 + 0.03, B.tint(TOWELS[(d.k + k * 3 + 1) % TOWELS.length]), g));
+      box(0.1, 0.75, 1.3, glassM, outer - s * 0.12, 1.35, d.z0 + 1.4, g, 0.02);
+      r.beds.forEach((b, k) => decor_(b.x, d.z0 + TH / 2 + 0.03, d.k + k, g)); // solo decorazioni: le finestre stanno sul muro esterno
       // due letti con testata a nord e comodino
       r.beds.forEach((b, k) => {
         box(1.1, 0.4, 2.1, mats.bed, b.x, 0.35, b.z, g); box(1.12, 0.1, 1.3, B.tint(TOWELS[(d.k * 2 + k) % TOWELS.length]), b.x, 0.57, b.z + 0.4, g);

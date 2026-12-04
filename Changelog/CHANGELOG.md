@@ -9,6 +9,14 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.43.0 · 2026-12-04 · Quadri e lampade al posto delle finestre interne
+
+**Cosa cambia**
+- Sui muri tra una stanza e l'altra (che non danno sull'esterno) non ci sono più finestre: al loro posto quadri con cornice e coppie di lampade da muro.
+- Le finestre restano solo sul muro esterno delle camere.
+
+**Per tornare indietro**: `git checkout 609a93f -- web Changelog`
+
 ## v0.42.0 · 2026-12-04 · Trasparenza dei muri più vicina
 
 **Cosa cambia**
