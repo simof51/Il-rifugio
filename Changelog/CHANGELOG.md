@@ -9,6 +9,14 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.44.0 · 2026-12-04 · Muri più bassi e bagni più visibili
+
+**Cosa cambia**
+- Tutti i muri alti 2,6 invece di 3,0: si vede meglio dentro le stanze.
+- Sopra ogni bagno delle stanze aperte c'è l'icona 🚽 (vicino all'omino), anche dietro il muro; con 🧼 e/o 🧻 quando mancano sapone o carta.
+
+**Per tornare indietro**: `git checkout 656853c -- web Changelog`
+
 ## v0.43.0 · 2026-12-04 · Quadri e lampade al posto delle finestre interne
 
 **Cosa cambia**

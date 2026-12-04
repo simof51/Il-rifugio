@@ -13,7 +13,7 @@
     const wallM = PL.walls != null ? B.tint(PL.walls) : mats.wood, trimM = PL.trim != null ? B.tint(PL.trim) : mats.plank;
     const floorM = PL.floor != null ? B.tint(PL.floor) : mats.plank, rugM = PL.rug != null ? B.tint(PL.rug) : mats.red;
     const corrM = B.tint(0x6b4a33), tileM = B.tint(0xd8eef2), porcM = mats.white, porc = mats.white, rod = B.tint(0xc9962e);
-    const TALL = 3.0, TH = 0.22; // tutti i muri sono alti uguale
+    const TALL = 2.6, TH = 0.22; // tutti i muri sono alti uguale
     // Muri: materiali propri che diventano mezzi trasparenti (a puntini) solo vicino all'omino, quando lo coprirebbero (solo muri orizzontali, e solo se l'omino è dietro).
     // Niente oggetti in più da disegnare: il buco lo fa il disegno del muro stesso.
     const wallU = { value: new T.Vector3(0, 0, 1e5) }; // x, forza, z dell'omino

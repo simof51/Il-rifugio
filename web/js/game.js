@@ -673,9 +673,12 @@
       });
       for (const r of rooms) {
         if (!r.bathEl) r.bathEl = hud.label('pill', '');
-        const t = r.open ? (r.soap < 2 ? '🧼' : '') + (r.paper < 2 ? '🧻' : '') : '';
+        // il bagno sta in fondo alla stanza, dietro il muro davanti: l'icona 🚽 lo mostra sempre (vicino all'omino), con 🧼🧻 se mancano
+        const low = r.open ? (r.soap < 2 ? '🧼' : '') + (r.paper < 2 ? '🧻' : '') : '';
+        const near = r.open && Math.hypot(r.def.bath.x - player.position.x, r.def.bath.z - player.position.z) < 13;
+        const t = r.open && (low || near) ? '🚽' + low : '';
         if (r.bathEl.textContent !== t) r.bathEl.textContent = t;
-        hud.put(r.bathEl, r.def.bath.x, 1.6, r.def.bath.z, !!t);
+        hud.put(r.bathEl, r.def.bath.x, 2.3, r.def.bath.z, !!t);
       }
       GU.overlays(); RES_M.overlays(); ACT.overlays(); CITY.overlays(); MINIMAP(dt);
       hud.updateFloats(dt);
