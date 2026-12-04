@@ -9,6 +9,13 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.42.0 · 2026-12-04 · Trasparenza dei muri più vicina
+
+**Cosa cambia**
+- La zona dove i muri si fanno semitrasparenti è più piccola: larga circa 1 invece di 1,5 ai lati, e arriva a circa 2,3 invece di 3,2 davanti all'omino.
+
+**Per tornare indietro**: `git checkout f13b943 -- web Changelog`
+
 ## v0.41.0 · 2026-12-04 · Trasparenza solo dei muri orizzontali davanti all'omino
 
 **Cosa cambia**

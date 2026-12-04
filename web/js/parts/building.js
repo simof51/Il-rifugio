@@ -24,7 +24,7 @@
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uPl;\nvarying vec3 vWp;')
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           { float dz = vWp.z - uPl.z;
-            float k = uPl.y * (1.0 - smoothstep(0.9, 1.5, abs(vWp.x - uPl.x))) * smoothstep(0.0, 0.5, dz) * (1.0 - smoothstep(2.8, 3.6, dz));
+            float k = uPl.y * (1.0 - smoothstep(0.6, 1.0, abs(vWp.x - uPl.x))) * smoothstep(0.0, 0.5, dz) * (1.0 - smoothstep(2.0, 2.6, dz));
             float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
             if (n < k * 0.65) discard; }`);
       };
