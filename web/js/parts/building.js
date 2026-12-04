@@ -14,7 +14,7 @@
     const floorM = PL.floor != null ? B.tint(PL.floor) : mats.plank, rugM = PL.rug != null ? B.tint(PL.rug) : mats.red;
     const corrM = B.tint(0x6b4a33), tileM = B.tint(0xd8eef2), porcM = mats.white, porc = mats.white, rod = B.tint(0xc9962e);
     const TALL = 3.0, TH = 0.22; // tutti i muri sono alti uguale
-    // Muri: materiali propri che diventano mezzi trasparenti (a puntini) solo vicino all'omino, quando lo coprirebbero.
+    // Muri: materiali propri che diventano mezzi trasparenti (a puntini) solo vicino all'omino, quando lo coprirebbero (solo muri orizzontali, e solo se l'omino è dietro).
     // Niente oggetti in più da disegnare: il buco lo fa il disegno del muro stesso.
     const wallU = { value: new T.Vector3(0, 0, 1e5) }; // x, forza, z dell'omino
     const seeThrough = m => {
@@ -24,7 +24,7 @@
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uPl;\nvarying vec3 vWp;')
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           { float dz = vWp.z - uPl.z;
-            float k = uPl.y * (1.0 - smoothstep(0.9, 1.5, abs(vWp.x - uPl.x))) * smoothstep(-0.7, -0.2, dz) * (1.0 - smoothstep(2.8, 3.6, dz));
+            float k = uPl.y * (1.0 - smoothstep(0.9, 1.5, abs(vWp.x - uPl.x))) * smoothstep(0.0, 0.5, dz) * (1.0 - smoothstep(2.8, 3.6, dz));
             float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
             if (n < k * 0.65) discard; }`);
       };
@@ -49,8 +49,9 @@
     function wall(x0, z0, x1, z1, h, parent, noCol) {
       parent = parent || fixed;
       const w = Math.max(TH, x1 - x0), d = Math.max(TH, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-      const m = slab(w, h, d, wallW, cx, h / 2 + 0.05, cz, parent);
-      slab(w + 0.05, 0.08, d + 0.05, trimW, cx, h + 0.08, cz, parent);
+      const hz = w > d; // solo i muri orizzontali (lungo x, davanti/dietro) si fanno trasparenti; quelli verticali restano pieni
+      const m = slab(w, h, d, hz ? wallW : wallM, cx, h / 2 + 0.05, cz, parent);
+      slab(w + 0.05, 0.08, d + 0.05, hz ? trimW : trimM, cx, h + 0.08, cz, parent);
       const c = [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2];
       if (!noCol) cols.push(c);
       return { m, c };
@@ -62,7 +63,7 @@
       if (doorZ - gap / 2 > z0 + 0.05) out.push(() => wall(x - TH / 2, z0, x + TH / 2, doorZ - gap / 2, h, parent));
       if (z1 > doorZ + gap / 2 + 0.05) out.push(() => wall(x - TH / 2, doorZ + gap / 2, x + TH / 2, z1, h, parent));
       out.forEach(f => f());
-      [-gap / 2, gap / 2].forEach(dz => box(0.28, h + 0.25, 0.14, trimW, x, h / 2 + 0.1, doorZ + dz, parent, 0.02)); // stipiti
+      [-gap / 2, gap / 2].forEach(dz => box(0.28, h + 0.25, 0.14, trimM, x, h / 2 + 0.1, doorZ + dz, parent, 0.02)); // stipiti
     }
     const floor = (x0, x1, z0, z1, m, parent, y) => { const f = slab(x1 - x0, 0.1, z1 - z0, m, (x0 + x1) / 2, y || 0.05, (z0 + z1) / 2, parent || fixed); f.castShadow = false; return f; };
     const group = vis => { const g = new T.Group(); g.visible = vis !== false; scene.add(g); return g; };

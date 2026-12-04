@@ -9,6 +9,13 @@ Le voci più recenti stanno in cima.
 
 ---
 
+## v0.41.0 · 2026-12-04 · Trasparenza solo dei muri orizzontali davanti all'omino
+
+**Cosa cambia**
+- Si fanno semitrasparenti solo i muri orizzontali (davanti e dietro le stanze), e solo quando l'omino è dietro il muro (verso lo schermo). Se l'omino è davanti al muro, o il muro è verticale, resta pieno.
+
+**Per tornare indietro**: `git checkout f8cb813 -- web Changelog`
+
 ## v0.40.0 · 2026-12-04 · Visuale più vicina all'omino
 
 **Cosa cambia**
