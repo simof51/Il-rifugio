@@ -80,10 +80,11 @@ class MainActivity : AppCompatActivity() {
         val ad = (getSystemService(BLUETOOTH_SERVICE) as BluetoothManager).adapter
         val sc = ad.bluetoothLeScanner ?: return log("Bluetooth spento o BLE non disponibile")
         if (scanning) return
+        val ad2 = ad.bondedDevices.toMutableList(); devices = ad2; refreshList()
         scanning = true; bScan.isEnabled = false; bScan.text = "Scansione in corso..."
         sc.startScan(scanCb)
         Handler(Looper.getMainLooper()).postDelayed({
-            sc.stopScan(scanCb); scanning = false; bScan.isEnabled = true; bScan.text = "Cerca dispositivi BLE"
+            sc.stopScan(scanCb); scanning = false; bScan.isEnabled = true; bScan.text = "Cerca di nuovo"
             log("Scansione finita: ${devices.size} dispositivi. Scegli dall'elenco e premi Connetti (BLE).")
         }, 8000)
     }
