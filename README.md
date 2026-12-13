@@ -3,7 +3,7 @@
 App Android (Kotlin) per adattatore ELM327 Bluetooth.
 
 **Fase 1 (attuale):** connessione all'adattatore, init ELM327, lettura (tensione, PID, giri, DTC), cancellazione DTC (Mode 04).
-Supporta Bluetooth classico (SPP) e BLE: se "Bluetooth 4.0/5.0", prova prima BLE.
+Supporta Bluetooth classico (SPP) e BLE (con scansione e scelta del dispositivo): se "Bluetooth 4.0/5.0" e non si associa dalle impostazioni, usa "Cerca dispositivi BLE".
 
 Uso: associa l'adattatore dalle impostazioni Android, chiave su ON, apri l'app, scegli il dispositivo e "Connetti".
 Build: apri in Android Studio (o `gradle assembleDebug`, serve Android SDK).

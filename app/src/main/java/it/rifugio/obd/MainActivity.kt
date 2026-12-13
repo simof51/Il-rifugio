@@ -12,13 +12,19 @@ import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.os.Handler
+import android.os.Looper
 import kotlinx.coroutines.launch
 
 @SuppressLint("MissingPermission")
 class MainActivity : AppCompatActivity() {
     private lateinit var logView: TextView
     private lateinit var spinner: Spinner
-    private var devices: List<BluetoothDevice> = emptyList()
+    private var devices: MutableList<BluetoothDevice> = mutableListOf()
+    private var scanning = false
+    private lateinit var bScan: Button
     private var transport: Transport? = null
     private var elm: Elm327? = null
 
@@ -26,12 +32,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24) }
         spinner = Spinner(this)
+        bScan = Button(this).apply { text = "Cerca dispositivi BLE"; setOnClickListener { scan() } }
         val bClassic = Button(this).apply { text = "Connetti (Bluetooth classico)"; setOnClickListener { connect(false) } }
         val bBle = Button(this).apply { text = "Connetti (BLE 4.0/5.0)"; setOnClickListener { connect(true) } }
         val bRead = Button(this).apply { text = "Test lettura (tensione, PID, giri, DTC)"; setOnClickListener { runRead() } }
         val bClear = Button(this).apply { text = "Cancella codici errore (scrittura)"; setOnClickListener { confirmClear() } }
         logView = TextView(this).apply { typeface = android.graphics.Typeface.MONOSPACE; textSize = 12f }
-        listOf(spinner, bClassic, bBle, bRead, bClear).forEach(root::addView)
+        listOf(bScan, spinner, bClassic, bBle, bRead, bClear).forEach(root::addView)
         root.addView(ScrollView(this).apply { addView(logView) })
         setContentView(root)
         ensurePermissions()
@@ -52,9 +59,33 @@ class MainActivity : AppCompatActivity() {
     /** Mostra i dispositivi già associati (accoppia prima l'adattatore dalle impostazioni Bluetooth, PIN di solito 1234 o 0000). */
     private fun loadDevices() {
         val ad: BluetoothAdapter = (getSystemService(BLUETOOTH_SERVICE) as BluetoothManager).adapter
-        devices = ad.bondedDevices.toList()
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, devices.map { "${it.name} (${it.address})" })
-        if (devices.isEmpty()) log("Nessun dispositivo associato. Associa l'adattatore dalle impostazioni Bluetooth.")
+        devices = ad.bondedDevices.toMutableList()
+        refreshList()
+        log("Premi 'Cerca dispositivi BLE' per trovare l'adattatore (accendi il quadro).")
+    }
+
+    private fun refreshList() {
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            devices.map { "${it.name ?: "(senza nome)"}  ${it.address}" })
+    }
+
+    private val scanCb = object : ScanCallback() {
+        override fun onScanResult(type: Int, r: ScanResult) {
+            if (devices.none { it.address == r.device.address }) { devices.add(r.device); refreshList() }
+        }
+        override fun onScanFailed(code: Int) { log("Scansione fallita ($code)") }
+    }
+
+    private fun scan() {
+        val ad = (getSystemService(BLUETOOTH_SERVICE) as BluetoothManager).adapter
+        val sc = ad.bluetoothLeScanner ?: return log("Bluetooth spento o BLE non disponibile")
+        if (scanning) return
+        scanning = true; bScan.isEnabled = false; bScan.text = "Scansione in corso..."
+        sc.startScan(scanCb)
+        Handler(Looper.getMainLooper()).postDelayed({
+            sc.stopScan(scanCb); scanning = false; bScan.isEnabled = true; bScan.text = "Cerca dispositivi BLE"
+            log("Scansione finita: ${devices.size} dispositivi. Scegli dall'elenco e premi Connetti (BLE).")
+        }, 8000)
     }
 
     private fun connect(ble: Boolean) {
